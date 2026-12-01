@@ -3,7 +3,7 @@ import { OpportunityPage } from "../src/pages/OpportunityPage";
 import { EXISTING_ACCOUNT, uniqueId } from "../src/data/testData";
 import { daysFromNow } from "../src/data/dates";
 
-test("create an opportunity linked to an existing account", async ({
+test("create an opportunity linked to an existing account", { tag: "@smoke" }, async ({
   page,
 }) => {
   const opportunities = new OpportunityPage(page);

@@ -3,7 +3,7 @@ import { ContactPage } from "../src/pages/ContactPage";
 import { EXISTING_ACCOUNT, uniqueId } from "../src/data/testData";
 
 // ⚠ This test SAVES a real Contact in your org.
-test("create a new contact", async ({ page }) => {
+test("create a new contact", { tag: "@smoke" }, async ({ page }) => {
   const contacts = new ContactPage(page);
   const id = uniqueId();
 

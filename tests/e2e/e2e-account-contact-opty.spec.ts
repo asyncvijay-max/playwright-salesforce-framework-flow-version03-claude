@@ -6,7 +6,7 @@ import { uniqueId } from "../../src/data/testData";
 import { daysFromNow } from "../../src/data/dates";
 
 // ⚠ This test SAVES a real Account, Contact and Opportunity in your org.
-test("create an account, then a contact and an opportunity linked to it", async ({
+test("create an account, then a contact and an opportunity linked to it", { tag: "@e2e" }, async ({
   page,
 }) => {
   test.setTimeout(180_000); // three records in one test needs more than the default 60s

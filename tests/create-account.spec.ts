@@ -3,7 +3,7 @@ import { AccountPage } from "../src/pages/AccountPage";
 import { uniqueId } from "../src/data/testData";
 
 // ⚠ This test SAVES a real Account in your org.
-test("create a new account", async ({ page }) => {
+test("create a new account", { tag: "@smoke" }, async ({ page }) => {
   const accounts = new AccountPage(page);
 
   const account = {

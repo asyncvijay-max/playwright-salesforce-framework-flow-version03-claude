@@ -45,6 +45,26 @@ export default defineConfig({
       },
       dependencies: ["setup"],
     },
+    /* Smoke tests: only the UI tests tagged @smoke */
+    {
+      name: "smoke",
+      grep: /@smoke/,
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: "playwright/.auth/user.json",
+      },
+      dependencies: ["setup"],
+    },
+    /* End-to-end tests: only the UI tests tagged @e2e */
+    {
+      name: "e2e",
+      grep: /@e2e/,
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: "playwright/.auth/user.json",
+      },
+      dependencies: ["setup"],
+    },
     /* REST API tests: no browser, no UI login (token comes from the sf CLI) */
     {
       name: "api",
