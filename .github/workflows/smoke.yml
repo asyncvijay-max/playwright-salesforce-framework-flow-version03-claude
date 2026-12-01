@@ -1,0 +1,58 @@
+name: Daily Smoke Tests
+
+# ⚠ Each run SAVES a real Account, Contact and Opportunity in the org.
+# Needs the repository secret SFDX_AUTH_URL. To get its value, run:
+#   sf org auth show-sfdx-auth-url --target-org mydev
+
+on:
+  schedule:
+    # Every day at 6:07am UK time (GitHub is busiest on the hour, so not 6:00)
+    - cron: "7 6 * * *"
+      timezone: "Europe/London"
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SF_ORG_ALIAS: mydev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@2.155.7
+
+      - name: Log in to Salesforce
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: |
+          if [ -z "$SFDX_AUTH_URL" ]; then
+            echo "::error::The SFDX_AUTH_URL repository secret is missing."
+            exit 1
+          fi
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/sf-auth.txt"' EXIT
+          printf '%s' "$SFDX_AUTH_URL" > "$RUNNER_TEMP/sf-auth.txt"
+          sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/sf-auth.txt" --alias "$SF_ORG_ALIAS"
+
+      # Traces are off because they can contain Salesforce session details
+      - name: Run smoke tests
+        run: npx playwright test --project=smoke --trace=off
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: smoke-report
+          path: playwright-report/
+          retention-days: 7
