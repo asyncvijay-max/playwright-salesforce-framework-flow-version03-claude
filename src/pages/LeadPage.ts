@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { RecordPage } from "./RecordPage";
+import { BasePage } from "./BasePage";
 import { ActionMenu } from "../components/ActionMenu";
 import { LeadConvertDialog } from "../components/LeadConvertDialog";
 
@@ -22,9 +22,9 @@ export type LeadData = {
 /**
  * Everything a test needs to do with Leads.
  * Gets openNew(), openList(), openDetailsTab(), openRelatedTab(), expectDetail(),
- * expectRelatedRecord() and toast from RecordPage.
+ * expectRelatedRecord() and toast from BasePage.
  */
-export class LeadPage extends RecordPage {
+export class LeadPage extends BasePage {
   constructor(page: Page) {
     super(page, "Lead", "Lead");
   }

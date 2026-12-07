@@ -1,20 +1,29 @@
 import { test } from "@playwright/test";
 import { OpportunityPage } from "../src/pages/OpportunityPage";
-import { EXISTING_ACCOUNT, uniqueId } from "../src/data/testData";
+import { createAccountWithCli } from "../src/data/sfData";
+import { uniqueId } from "../src/data/testData";
 import { daysFromNow } from "../src/data/dates";
 
-test("create an opportunity linked to an existing account", { tag: "@smoke" }, async ({
+// ⚠ This test SAVES a real Account and Opportunity in your org.
+test("create an opportunity linked to a new account", { tag: "@smoke" }, async ({
   page,
 }) => {
+  test.setTimeout(120_000); // allows for the CLI, and for the lookup to find the new account
+
   const opportunities = new OpportunityPage(page);
 
+  const id = uniqueId();
+  const account = { name: `PW Account ${id}` };
   const opportunity = {
-    name: `PW Opportunity ${uniqueId()}`,
+    name: `PW Opportunity ${id}`,
     closeDate: daysFromNow(30),
     stage: "Prospecting",
-    accountName: EXISTING_ACCOUNT,
+    accountName: account.name,
     amount: "25000",
   };
+
+  // Create this test's own account with the Salesforce CLI, so it shares no data with other tests
+  await createAccountWithCli(account.name);
 
   // Create the opportunity
   await opportunities.create(opportunity);

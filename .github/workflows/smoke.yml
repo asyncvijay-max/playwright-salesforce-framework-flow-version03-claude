@@ -1,6 +1,6 @@
 name: Daily Smoke Tests
 
-# ⚠ Each run SAVES a real Account, Contact and Opportunity in the org.
+# ⚠ Each run SAVES 3 real Accounts, 1 Contact and 1 Opportunity in the org (more if a test is retried).
 # Needs the repository secret SFDX_AUTH_URL. To get its value, run:
 #   sf org auth show-sfdx-auth-url --target-org mydev
 

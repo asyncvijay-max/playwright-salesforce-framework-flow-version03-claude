@@ -23,9 +23,16 @@ export class Lookup {
   }
 
   async select(recordName: string) {
-    // Salesforce only searches on real key presses: fill() pastes the text and no results appear.
-    await this.field.click();
-    await this.field.pressSequentially(recordName, { delay: 20 });
+    // A record made outside the browser (CLI or API) can take a while to appear in search,
+    // so clear the field and search again until it does.
+    await expect(async () => {
+      await this.field.fill("");
+      await this.field.click();
+      // Salesforce only searches on real key presses: fill() pastes the text and no results appear.
+      await this.field.pressSequentially(recordName, { delay: 20 });
+      await expect(this.option(recordName)).toBeVisible({ timeout: 5_000 });
+    }).toPass({ timeout: 45_000, intervals: [1_000, 2_000, 5_000] });
+
     await this.option(recordName).click();
     await this.expectValue(recordName);
   }

@@ -1,19 +1,26 @@
 import { test } from "@playwright/test";
 import { ContactPage } from "../src/pages/ContactPage";
-import { EXISTING_ACCOUNT, uniqueId } from "../src/data/testData";
+import { createAccountWithCli } from "../src/data/sfData";
+import { uniqueId } from "../src/data/testData";
 
-// ⚠ This test SAVES a real Contact in your org.
+// ⚠ This test SAVES a real Account and Contact in your org.
 test("create a new contact", { tag: "@smoke" }, async ({ page }) => {
-  const contacts = new ContactPage(page);
-  const id = uniqueId();
+  test.setTimeout(120_000); // allows for the CLI, and for the lookup to find the new account
 
+  const contacts = new ContactPage(page);
+
+  const id = uniqueId();
+  const account = { name: `PW Account ${id}` };
   const contact = {
     firstName: "PW",
     lastName: `Contact ${id}`,
     email: `pw.contact.${id}@example.com`,
     phone: "020 7946 0001",
-    accountName: EXISTING_ACCOUNT,
+    accountName: account.name,
   };
+
+  // Create this test's own account with the Salesforce CLI, so it shares no data with other tests
+  await createAccountWithCli(account.name);
 
   // Create the contact
   await contacts.create(contact);

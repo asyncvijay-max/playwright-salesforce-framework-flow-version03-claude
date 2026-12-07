@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { RecordPage } from "./RecordPage";
+import { BasePage } from "./BasePage";
 import { DetailField } from "../components/DetailField";
 
 export type OpportunityData = {
@@ -10,7 +10,7 @@ export type OpportunityData = {
   amount?: string;
 };
 
-export class OpportunityPage extends RecordPage {
+export class OpportunityPage extends BasePage {
   constructor(page: Page) {
     super(page, "Opportunity", "Opportunity");
   }

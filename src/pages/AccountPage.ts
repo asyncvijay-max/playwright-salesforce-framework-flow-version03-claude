@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { RecordPage } from "./RecordPage.js";
+import { BasePage } from "./BasePage.js";
 
 /** The data a test can give when creating an account. Only name is required. */
 export type AccountData = {
@@ -12,9 +12,9 @@ export type AccountData = {
 
 /**
  * Everything a test needs to do with Accounts.
- * Gets openNew(), openDetailsTab(), expectDetail() and toast from RecordPage.
+ * Gets openNew(), openDetailsTab(), expectDetail() and toast from BasePage.
  */
-export class AccountPage extends RecordPage {
+export class AccountPage extends BasePage {
   constructor(page: Page) {
     super(page, "Account", "Account");
   }

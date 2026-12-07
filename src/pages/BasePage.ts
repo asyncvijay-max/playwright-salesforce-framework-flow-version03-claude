@@ -9,7 +9,7 @@ import { ActionMenu } from "../components/ActionMenu";
  * What EVERY Salesforce record page shares: Contacts, Accounts, Opportunities...
  * Specific pages extend this class and add their own methods.
  */
-export class RecordPage {
+export class BasePage {
   readonly toast: Toast;
   constructor(
     protected readonly page: Page,
