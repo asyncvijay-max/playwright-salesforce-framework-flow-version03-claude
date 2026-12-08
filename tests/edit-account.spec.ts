@@ -7,7 +7,7 @@ Check an untouched field (Website) still has its old value. This proves the edit
 */
 import { test } from "@playwright/test";
 import { AccountPage } from "../src/pages/AccountPage";
-import { uniqueId } from "../src/data/testData";
+import { buildAccount } from "../src/data/factories";
 
 // ⚠ This test SAVES a real Account in your org, then EDITS it.
 test("edit an account and keep the fields that were not changed", async ({
@@ -15,13 +15,7 @@ test("edit an account and keep the fields that were not changed", async ({
 }) => {
   const accounts = new AccountPage(page);
 
-  const account = {
-    name: `PW Account ${uniqueId()}`,
-    phone: "020 7946 0000",
-    website: "www.acme.example",
-    type: "Prospect",
-    industry: "Technology",
-  };
+  const account = buildAccount();
   const changes = {
     phone: "020 7946 1111",
     type: "Customer - Direct", // ⚠ check this value exists in your org

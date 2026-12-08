@@ -1,18 +1,12 @@
 import { test } from "@playwright/test";
 import { AccountPage } from "../src/pages/AccountPage";
-import { uniqueId } from "../src/data/testData";
+import { buildAccount } from "../src/data/factories";
 
 // ⚠ This test SAVES a real Account in your org.
 test("create a new account", { tag: "@smoke" }, async ({ page }) => {
   const accounts = new AccountPage(page);
 
-  const account = {
-    name: `PW Account ${uniqueId()}`,
-    phone: "020 7946 0000",
-    website: "www.acme.example",
-    type: "Prospect", // ⚠ check this value exists in your org
-    industry: "Technology", // ⚠ check this value exists in your org
-  };
+  const account = buildAccount();
 
   // Create the account
   await accounts.create(account);

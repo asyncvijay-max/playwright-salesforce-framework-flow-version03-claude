@@ -4,6 +4,7 @@ import { AccountPage } from "../src/pages/AccountPage";
 import { ContactPage } from "../src/pages/ContactPage";
 import { OpportunityPage } from "../src/pages/OpportunityPage";
 import { uniqueId } from "../src/data/testData";
+import { buildLead } from "../src/data/factories";
 
 // ⚠ This test SAVES a real Lead in your org and CONVERTS it into a new Account, Contact and Opportunity.
 test("convert a lead into a new account, contact and opportunity", async ({
@@ -14,15 +15,8 @@ test("convert a lead into a new account, contact and opportunity", async ({
   const contacts = new ContactPage(page);
   const opportunities = new OpportunityPage(page);
 
-  const id = uniqueId();
-  const lead = {
-    firstName: "Priya",
-    lastName: `PW Lead ${id}`,
-    company: `PW Company ${id}`,
-    email: `pw.${id}@example.com`,
-    leadSource: "Web", // ⚠ check this value exists in your org
-  };
-  const opportunityName = `PW Opportunity ${id}`;
+  const lead = buildLead();
+  const opportunityName = `PW Opportunity ${uniqueId()}`;
 
   // Create the lead
   await leads.create(lead);

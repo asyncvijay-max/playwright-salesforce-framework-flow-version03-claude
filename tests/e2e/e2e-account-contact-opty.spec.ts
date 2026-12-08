@@ -2,8 +2,7 @@ import { test } from "@playwright/test";
 import { AccountPage } from "../../src/pages/AccountPage";
 import { ContactPage } from "../../src/pages/ContactPage";
 import { OpportunityPage } from "../../src/pages/OpportunityPage";
-import { uniqueId } from "../../src/data/testData";
-import { daysFromNow } from "../../src/data/dates";
+import { buildAccount, buildContact, buildOpportunity } from "../../src/data/factories";
 
 // ⚠ This test SAVES a real Account, Contact and Opportunity in your org.
 test("create an account, then a contact and an opportunity linked to it", { tag: "@e2e" }, async ({
@@ -15,27 +14,9 @@ test("create an account, then a contact and an opportunity linked to it", { tag:
   const contacts = new ContactPage(page);
   const opportunities = new OpportunityPage(page);
 
-  const id = uniqueId();
-  const account = {
-    name: `PW Account ${id}`,
-    phone: "020 7946 0000",
-    type: "Prospect", // ⚠ check this value exists in your org
-    industry: "Technology", // ⚠ check this value exists in your org
-  };
-  const contact = {
-    firstName: "PW",
-    lastName: `Contact ${id}`,
-    email: `pw.contact.${id}@example.com`,
-    phone: "020 7946 0001",
-    accountName: account.name,
-  };
-  const opportunity = {
-    name: `PW Opportunity ${id}`,
-    closeDate: daysFromNow(30),
-    stage: "Prospecting",
-    accountName: account.name,
-    amount: "25000",
-  };
+  const account = buildAccount();
+  const contact = buildContact(account.name);
+  const opportunity = buildOpportunity(account.name);
 
   await test.step("Create the account", async () => {
     await accounts.create(account);

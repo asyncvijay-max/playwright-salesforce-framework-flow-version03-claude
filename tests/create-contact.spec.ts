@@ -1,7 +1,7 @@
 import { test } from "@playwright/test";
 import { ContactPage } from "../src/pages/ContactPage";
 import { createAccountWithCli } from "../src/data/sfData";
-import { uniqueId } from "../src/data/testData";
+import { buildAccount, buildContact } from "../src/data/factories";
 
 // ⚠ This test SAVES a real Account and Contact in your org.
 test("create a new contact", { tag: "@smoke" }, async ({ page }) => {
@@ -9,15 +9,8 @@ test("create a new contact", { tag: "@smoke" }, async ({ page }) => {
 
   const contacts = new ContactPage(page);
 
-  const id = uniqueId();
-  const account = { name: `PW Account ${id}` };
-  const contact = {
-    firstName: "PW",
-    lastName: `Contact ${id}`,
-    email: `pw.contact.${id}@example.com`,
-    phone: "020 7946 0001",
-    accountName: account.name,
-  };
+  const account = buildAccount();
+  const contact = buildContact(account.name);
 
   // Create this test's own account with the Salesforce CLI, so it shares no data with other tests
   await createAccountWithCli(account.name);
@@ -30,5 +23,5 @@ test("create a new contact", { tag: "@smoke" }, async ({ page }) => {
   await contacts.expectDetail("Name", ContactPage.fullName(contact));
   await contacts.expectDetail("Email", contact.email);
   await contacts.expectDetail("Phone", contact.phone);
-  await contacts.expectDetail("Account Name", contact.accountName);
+  await contacts.expectDetail("Account Name", account.name);
 });

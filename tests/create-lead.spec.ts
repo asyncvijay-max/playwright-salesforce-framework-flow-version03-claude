@@ -1,21 +1,12 @@
 import { test } from "@playwright/test";
 import { LeadPage } from "../src/pages/LeadPage";
-import { uniqueId } from "../src/data/testData";
+import { buildLead } from "../src/data/factories";
 
 // ⚠ This test SAVES a real Lead in your org.
 test("create a new lead", async ({ page }) => {
   const leads = new LeadPage(page);
 
-  const id = uniqueId();
-  const lead = {
-    salutation: "Ms.",
-    firstName: "Priya",
-    lastName: `PW Lead ${id}`,
-    company: `PW Company ${id}`,
-    title: "Head of IT",
-    email: `pw.${id}@example.com`,
-    leadSource: "Web", // ⚠ check this value exists in your org
-  };
+  const lead = { ...buildLead(), salutation: "Ms." };
 
   // Create the lead (Lead Status is left at its default)
   await leads.create(lead);

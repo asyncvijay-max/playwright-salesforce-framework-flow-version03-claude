@@ -11,6 +11,16 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+/**
+ * The cleanup project DELETES data, so it must never run with a plain `npx playwright test`.
+ * It is only added when "cleanup" is on the command line (npm run cleanup).
+ * The flag goes into an env var because worker processes re-read this file without the CLI arguments.
+ */
+if (process.argv.some((arg) => arg.includes("cleanup"))) process.env.PW_CLEANUP = "1";
+const cleanupProject = process.env.PW_CLEANUP
+  ? [{ name: "cleanup", testDir: "./api/cleanup", timeout: 120_000 }]
+  : [];
+
 export default defineConfig({
   testDir: "./tests",
   timeout: 60_000, // Salesforce pages are slow to render
@@ -71,6 +81,8 @@ export default defineConfig({
       testDir: "./api/tests",
       timeout: 30_000,
     },
+    /* Deletes test data left in the org. Only added when asked for: npm run cleanup */
+    ...cleanupProject,
     /* Test against mobile viewports. */
     // {
     //   name: 'Mobile Chrome',
