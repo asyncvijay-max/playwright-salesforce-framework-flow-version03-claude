@@ -1,0 +1,73 @@
+ Plan: independent test-data cleanup run                                                                                          │
+│                                                                                                                                  │
+│ Context                                                                                                                          │
+│                                                                                                                                  │
+│ UI tests (smoke, e2e, create-*, convert-lead, edit-account) save real records in the org and never delete them. The API tests already clean up after themselves (createdRecords in api/fixtures/apiFixtures.ts). The user wants a separate run that deletes the leftover test data on demand, e.g. npm run cleanup, not tied to any test.                                                    │
+│                                                                                                                                  │
+│ Every record the tests create is recognisable by name (via src/data/factories.ts and the specs), so cleanup = "find by name pattern with SOQL → delete via REST API". No browser needed; reuses the existing CLI-token auth.                                 │
+│                                                                                                                                  │
+│ Approach (keep it simple: one spec file + one npm script)                                                                        │
+│                                                                                                                                  │
+│ New file api/cleanup/cleanup.spec.ts — a Playwright "test" that only deletes data:                                               │
+│ - Gets the token with existing getSfAuth() (api/config/sfAuth.ts) and builds a request context the same way the sfApi fixture does (Bearer header, instanceUrl as baseURL).                                                                                  │
+│ - For each object, in this order (children before parents), run one SOQL query, then delete the found ids:                       │
+│                                                                                                                                  │
+│ | Object      | WHERE                                                                                |                           │
+│ |-------------|--------------------------------------------------------------------------------------|                           │
+│ | Opportunity | Name LIKE 'PW Opportunity %'                                                         |                           │
+│ | Contact     | Email LIKE 'pw.%@example.com'                                                        |                           │
+│ | Lead        | LastName LIKE 'PW Lead %'                                                            |                           │
+│ | Account     | Name LIKE 'PW Account %' OR Name LIKE 'PW API Account %' OR Name LIKE 'PW Company %' |                           │
+│   (PW Company … = accounts made by lead conversion.)
+
+ - Delete in batches of 200 with the Composite API: DELETE /services/data/vXX/composite/sobjects?ids=…&allOrNone=false (one call per 200 records instead of one per record).                                                                                   │
+│ - Logs per object: found / deleted / failed (with Salesforce's error message, e.g. a converted Lead that can't be deleted). Fails the run only if a query fails, not if a single record can't be deleted.                                                                                           │
+│ - Dry run: CLEANUP_DRY_RUN=1 → only lists what would be deleted.                                     │
+│ - Deleted records go to the Recycle Bin (recoverable for 15 days).                                   │
+│                                                                                                      │
+│ playwright.config.ts — add a project:                                                                │
+│ { name: "cleanup", testDir: "./api/cleanup", timeout: 120_000 },                                     │
+│ Not listed as a dependency of anything, so it only runs when asked. Other projects use ./tests / ./api/tests, so they never pick it up.
+
+ package.json — scripts:                                                                              │
+│ "cleanup": "playwright test --project=cleanup",                                                      │
+│ "cleanup:dry": "cross-env-free: set CLEANUP_DRY_RUN=1 in .env or shell"                              │
+│ (Only cleanup is added; dry run is documented as CLEANUP_DRY_RUN=1 npm run cleanup in bash / $env:CLEANUP_DRY_RUN=1; npm run cleanup in PowerShell.)                                              │
+│                                                                                                      │
+│ Optional (CI) — in the Daily Smoke workflow, add a final step npm run cleanup with if: always() so each scheduled run tidies up after itself.                                                           │
+│                                                                                                      │
+│ Verification                                                                                         │
+│                                                                                                      │
+│ 1. npx tsc -p . — type-check.                                                                        │
+│ 2. $env:CLEANUP_DRY_RUN=1; npm run cleanup — check the listed counts look like the records created by today's smoke run (Accounts, Contacts, Opportunities).                                         │
+│ 3. npm run cleanup — deletes; run it again → all counts 0.                                           │
+│ 4. npm run test:api still passes (unchanged).
+❯ does this plan impact any changes to page object, tests or components?
+
+No. The plan doesn't change any page object, test or component.
+
+What it touches:
+
+┌─────────────────────────────┬─────────────────────────────────────────────────────────────────────────┐
+│            File             │                                 Change                                  │
+├─────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+│ api/cleanup/cleanup.spec.ts │ New file, the cleanup run itself                                        │
+├─────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+│ playwright.config.ts        │ Adds one new cleanup project; the existing projects stay the same       │
+├─────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+│ package.json                │ Adds one script, "cleanup"                                              │
+├─────────────────────────────┼──────────────────────────────────────────────
+├─────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+│ .github/workflows/ (smoke)  │ Optional: a final npm run cleanup step. I'll only add it if you want it │
+└─────────────────────────────┴─────────────────────────────────────────────────────────────────────────┘
+
+What it doesn't touch:
+- Page objects: nothing in src/pages/*.
+- Components: nothing in src/components/*.
+- UI tests: nothing in tests/*.spec.ts or tests/e2e/*.
+- API tests and fixtures: nothing in api/tests/* or api/fixtures/*.
+- Data helpers: src/data/factories.ts, testData.ts and sfData.ts stay as they are.
+
+Because the cleanup project sits in its own folder (api/cleanup) and nothing depends on it, it never runs with smoke, e2e, chromium or api. It only runs when you type npm run cleanup.
+
+One link to keep in mind: cleanup finds records by their names, such as PW Account …, PW Lead …, PW Opportunity … and pw.…@example.com. If the naming in factories.ts ever changes, the cleanup patterns need the same change, or those records won't be deleted. The two files don't import each other, so nothing breaks; the records would just be left behind.
