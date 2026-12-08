@@ -37,16 +37,33 @@ export class BasePage {
     await this.page.getByRole("tab", { name: "Details", exact: true }).click();
   }
 
-  async expectDetail(label: string, value: string) {
-    await new DetailField(this.page, label).expectValue(value);
-  }
-
-  async expectDetailDate(label: string, date: Date) {
-    await this.expectDetail(label, formatDate(date));
-  }
-
   async openRelatedTab() {
     await this.page.getByRole("tab", { name: "Related", exact: true }).click();
+  }
+
+  async openRelatedRecord(listName: string, recordName: string) {
+    await this.openRelatedTab();
+    await this.relatedRecord(listName, recordName).click();
+  }
+
+  /**
+   * The Id of the record that is open, read from the address.
+   * After a save Salesforce goes to /lightning/r/<Id>/view (no object name);
+   * other links use /lightning/r/<Object>/<Id>/view, so both are accepted.
+   * Waits for that address, because the page only goes there after a save finishes.
+   * 
+   * in tests, you can use  it like this:
+   await accounts.create(account);
+   const accountId = await accounts.recordId();
+
+ - Lost safeguard: because the address usually has no object name, the method can no longer tell if a save landed on the wrong kind of record. If you need that, check the Id's first three characters (001 is Account, 003 Contact, 006 Opportunity, 00Q Lead).
+   */
+  async recordId(): Promise<string> {
+    const recordUrl = new RegExp(
+      `/lightning/r/(?:${this.objectApiName}/)?([a-zA-Z0-9]{15,18})/view`,
+    );
+    await this.page.waitForURL(recordUrl);
+    return this.page.url().match(recordUrl)![1];
   }
 
   /**
@@ -70,13 +87,16 @@ export class BasePage {
     return this.relatedList(listName).getByRole("link", { name: recordName });
   }
 
+  async expectDetail(label: string, value: string) {
+    await new DetailField(this.page, label).expectValue(value);
+  }
+
+  async expectDetailDate(label: string, date: Date) {
+    await this.expectDetail(label, formatDate(date));
+  }
+
   async expectRelatedRecord(listName: string, recordName: string) {
     await this.openRelatedTab();
     await expect(this.relatedRecord(listName, recordName)).toBeVisible();
-  }
-
-  async openRelatedRecord(listName: string, recordName: string) {
-    await this.openRelatedTab();
-    await this.relatedRecord(listName, recordName).click();
   }
 }

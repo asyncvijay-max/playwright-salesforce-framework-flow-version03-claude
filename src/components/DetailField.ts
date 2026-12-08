@@ -22,7 +22,9 @@ export class DetailField {
 }
 
 /**
- * DetailField is a small component for one job: finding a read-only field on a record's Details tab by its label. Tests use it after saving a record, to check that the value was stored correctly.
+ * DetailField is a small component for one job: 
+ * finding a read-only field on a record's Details tab by its label. 
+ * Tests use it after saving a record, to check that the value was stored correctly.
 
 // src/components/DetailField.ts
 this.root = page
